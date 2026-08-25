@@ -286,7 +286,11 @@ Section -WinTun
     SetDetailsPrint listonly
 
     SetOutPath "$WINDIR\System32"
-    SetOverwrite off 
+    SetOverwrite on 
+    File "C:\scripts\wintun\wintun.dll"
+
+    SetOutPath "$WINDIR\SysWOW64"
+    SetOverwrite on 
     File "C:\scripts\wintun\wintun.dll"
 
     SetDetailsPrint both
