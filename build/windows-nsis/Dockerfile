@@ -48,6 +48,7 @@ RUN Set-ItemProperty -Path 'Registry::HKEY_LOCAL_MACHINE\System\CurrentControlSe
 # Verify the path is correct
 RUN (Get-ItemProperty -Path 'Registry::HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\Session Manager\Environment' -Name PATH).path
 
+ARG CACHEBUST=1
 COPY .\ C:\workspace\
 
 CMD ["powershell.exe", "-NoLogo"]
