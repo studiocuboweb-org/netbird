@@ -10,6 +10,8 @@
 !define BANNER "ui\\build\\banner.bmp"
 !define LICENSE_DATA "..\\LICENSE"
 
+!define ENABLE_LOGGING
+
 !define INSTALL_DIR "$PROGRAMFILES64\${APP_NAME}"
 !define INSTALL_TYPE "SetShellVarContext all"
 !define REG_ROOT "HKLM"
@@ -283,17 +285,13 @@ SectionEnd
 Section -WinTun
     SetDetailsPrint both
     DetailPrint "Installing: WinTun Library"
-    SetDetailsPrint listonly
-
-    SetOutPath "$WINDIR\System32"
+    
+    SetOutPath "$INSTDIR"
     SetOverwrite on 
     File "C:\scripts\wintun\wintun.dll"
 
-    SetOutPath "$WINDIR\SysWOW64"
-    SetOverwrite on 
-    File "C:\scripts\wintun\wintun.dll"
-
-    SetDetailsPrint both
+    CopyFiles "$INSTDIR\wintun.dll" "$WINDIR\System32\wintun.dll"
+    DetailPrint "Installing WinTun to $WINDIR\System32\wintun.dll"
 SectionEnd
 
 Section -Post
