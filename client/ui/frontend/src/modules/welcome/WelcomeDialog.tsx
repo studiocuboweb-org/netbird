@@ -211,10 +211,7 @@ export default function WelcomeDialog() {
                 return <WelcomeStepTray onContinue={handleTrayContinue} />;
             case "management":
                 return (
-                    <WelcomeStepManagement
-                        initialUrl={initial.managementUrl}
-                        onContinue={handleManagementContinue}
-                    />
+                    <WelcomeStepManagement onContinue={handleManagementContinue} />
                 );
         }
     }, [initial, step, handleTrayContinue, handleManagementContinue]);

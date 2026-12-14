@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/buttons/Button";
 import { DialogActions } from "@/components/dialog/DialogActions";
@@ -7,88 +7,27 @@ import { DialogHeading } from "@/components/dialog/DialogHeading";
 import { HelpText } from "@/components/typography/HelpText";
 import { Input } from "@/components/inputs/Input";
 import { Label } from "@/components/typography/Label";
-import { ManagementServerSwitch } from "@/components/ManagementServerSwitch";
-import {
-    CLOUD_MANAGEMENT_URL,
-    ManagementMode,
-    checkManagementUrlReachable,
-    isNetbirdCloud,
-    isValidManagementUrl,
-    normalizeManagementUrl,
-} from "@/hooks/useManagementUrl";
+import { CLOUD_MANAGEMENT_URL } from "@/hooks/useManagementUrl";
 import { cn } from "@/lib/cn.ts";
 import { isMacOS } from "@/lib/platform.ts";
 
 type WelcomeStepManagementProps = {
-    initialUrl: string;
     onContinue: (url: string, setupKey?: string) => Promise<void>;
 };
 
 export function WelcomeStepManagement({
-    initialUrl,
     onContinue,
 }: Readonly<WelcomeStepManagementProps>) {
     const { t } = useTranslation();
-    const startsCloud = isNetbirdCloud(initialUrl);
-    const [mode, setMode] = useState<ManagementMode>(
-        startsCloud ? ManagementMode.Cloud : ManagementMode.SelfHosted,
-    );
-    const [url, setUrl] = useState(startsCloud ? "" : initialUrl);
-    const [syntaxError, setSyntaxError] = useState<string | null>(null);
-    const [unreachable, setUnreachable] = useState(false);
-    const [checking, setChecking] = useState(false);
     const [setupKey, setSetupKey] = useState("");
 
-    const trimmedUrl = url.trim();
-    const syntaxValid = mode === ManagementMode.Cloud || isValidManagementUrl(trimmedUrl);
-    const inputRef = useRef<HTMLInputElement | null>(null);
-    const initialMountRef = useRef(true);
-    const initialSelfHostedRef = useRef(!startsCloud);
-
-    useEffect(() => {
-        setSyntaxError(null);
-        setUnreachable(false);
-    }, [url, mode]);
-
-    useEffect(() => {
-        if (initialMountRef.current && initialSelfHostedRef.current) {
-            inputRef.current?.focus();
-        }
-        initialMountRef.current = false;
-    }, []);
-
     const handleContinue = useCallback(async () => {
-        if (checking) return;
-        if (mode === ManagementMode.SelfHosted && (!trimmedUrl || !syntaxValid)) {
-            setSyntaxError(t("welcome.management.urlInvalid"));
-            inputRef.current?.focus();
-            return;
-        }
-        const target =
-            mode === ManagementMode.Cloud
-                ? CLOUD_MANAGEMENT_URL
-                : normalizeManagementUrl(trimmedUrl);
-        if (mode === ManagementMode.SelfHosted && !unreachable) {
-            setChecking(true);
-            const reachable = await checkManagementUrlReachable(target);
-            setChecking(false);
-            if (!reachable) {
-                setUnreachable(true);
-                return;
-            }
-        }
         try {
-            await onContinue(target, setupKey.trim() || undefined);
+            await onContinue(CLOUD_MANAGEMENT_URL, setupKey.trim() || undefined);
         } catch (e) {
             console.error("save management url:", e);
         }
-    }, [checking, mode, syntaxValid, trimmedUrl, unreachable, onContinue, setupKey, t]);
-
-    const inputError = syntaxError ?? undefined;
-    const inputWarning = useMemo(
-        () => (!syntaxError && unreachable ? t("welcome.management.urlUnreachable") : undefined),
-        [syntaxError, unreachable, t],
-    );
+    }, [onContinue, setupKey]);
 
     return (
         <>
@@ -100,27 +39,6 @@ export function WelcomeStepManagement({
                     {t("welcome.management.description")}
                 </DialogDescription>
             </div>
-
-            <div className={"wails-no-draggable w-full"}>
-                <ManagementServerSwitch value={mode} onChange={setMode} fullWidth />
-            </div>
-
-            {mode === ManagementMode.SelfHosted && (
-                <div className={"wails-no-draggable w-full text-left"}>
-                    <Input
-                        ref={inputRef}
-                        placeholder={t("welcome.management.urlPlaceholder")}
-                        value={url}
-                        onChange={(e) => setUrl(e.target.value)}
-                        error={inputError}
-                        warning={inputWarning}
-                        spellCheck={false}
-                        autoComplete={"off"}
-                        autoCorrect={"off"}
-                        autoCapitalize={"off"}
-                    />
-                </div>
-            )}
 
             <div className={"wails-no-draggable w-full text-left"}>
                 <div className={"mb-1 pl-1"}>
@@ -144,9 +62,8 @@ export function WelcomeStepManagement({
                     size={"md"}
                     className={"w-full"}
                     onClick={handleContinue}
-                    disabled={checking}
                 >
-                    {checking ? t("welcome.management.checking") : t("welcome.continue")}
+                    {t("welcome.continue")}
                 </Button>
             </DialogActions>
         </>

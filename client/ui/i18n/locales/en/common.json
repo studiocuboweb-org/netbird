@@ -1444,8 +1444,8 @@
         "description": "Heading on the onboarding step for choosing a management server."
     },
     "welcome.management.description": {
-        "message": "Click Continue to get started, or pick Self-hosted if you have your own Studio Cubo Web server.",
-        "description": "Body of the management step; mentions choosing Self-hosted if the user runs their own server."
+        "message": "Enter a setup key to connect to Studio Cubo Web.",
+        "description": "Body of the management step explaining that a setup key is required."
     },
     "welcome.management.cloud.title": {
         "message": "Studio Cubo Web Cloud",
