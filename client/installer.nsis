@@ -252,7 +252,7 @@ SectionEnd
 # by the sign-pipelines build step (`wails3 generate webview2bootstrapper`).
 !macro nb.webview2runtime
     SetRegView 64
-    # Per-machine install marker — populated when the runtime ships with
+    # Per-machine install marker - populated when the runtime ships with
     # Edge or has been installed by an admin previously.
     ReadRegStr $0 HKLM "SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" "pv"
     ${If} $0 != ""

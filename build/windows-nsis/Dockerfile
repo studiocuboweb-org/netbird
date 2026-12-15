@@ -1,7 +1,7 @@
 # escape=`
 # Windows container for building NetBird Windows artifacts and NSIS installer.
 # Build this image on a Windows host with Windows container mode enabled.
-FROM mcr.microsoft.com/windows/servercore:ltsc2019
+FROM mcr.microsoft.com/dotnet/framework/sdk:4.8-windowsservercore-ltsc2019
 ENV GOPATH="C:\go-work"
 
 WORKDIR C:\workspace
@@ -16,7 +16,7 @@ RUN [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePoin
 
 # Enable global confirmation and install packages
 RUN choco feature enable -n allowGlobalConfirmation; `
-    choco install git 7zip nsis golang nodejs-lts protoc dotnet-4.8;
+    choco install git 7zip nsis golang nodejs-lts protoc;
     
 # Install corepack and enable pnpm
 RUN npm install -g corepack; `
